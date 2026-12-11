@@ -15,8 +15,8 @@ export interface Entry {
   bytes: Buffer;
 }
 export type GuideEntry =
-  | {key: number; kind: SectionKind; bytes: Buffer; state: 'ready'; offset: number}
-  | {key: number; kind: SectionKind; state: 'damaged'; offset: number};
+  | {key: number; kind: SectionKind; bytes: Buffer; state: 'ready'; offset: number; size: number}
+  | {key: number; kind: SectionKind; state: 'damaged'; offset: number; size: number};
 
 function validInt(n: number, limit: number, label: string) {
   if (!Number.isInteger(n) || n < 1 || n > limit) {
@@ -93,7 +93,7 @@ export function scanVolume(volume: Buffer): {revision: number; entries: GuideEnt
       throw new RangeError('条目内容未收全，字节位置 ' + start);
     }
     const body = volume.subarray(start, end);
-    const identity = {key, kind, offset: start};
+    const identity = {key, kind, offset: start, size: length};
     entries.push(hash(body).equals(volume.subarray(offset + 6, markEnd))
       ? {...identity, bytes: Buffer.from(body), state: 'ready'}
       : {...identity, state: 'damaged'});

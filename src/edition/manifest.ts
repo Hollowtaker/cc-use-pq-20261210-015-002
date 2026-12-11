@@ -13,6 +13,8 @@ export interface Link {
   key: number;
   kind: 'chapter' | 'caption' | 'media';
   digest: string;
+  // 影像条目可登记帧级默克尔根，使无原卷的异地台凭目录信任逐帧复核
+  root?: string;
 }
 
 export interface Edition {
@@ -40,14 +42,21 @@ export function fingerprint(value: Buffer | string) {
 }
 
 function checkedLink(input: Link, volumes: Set<string>): Link {
-  const {volume, key, kind, digest} = input;
+  const {volume, key, kind, digest, root} = input;
   if (!volumes.has(volume)) {
     throw new RangeError('版面引用了未登记的卷册');
   }
   if (!['chapter','caption','media'].includes(kind) || !/^[a-f0-9]{64}$/.test(digest)) {
     throw new RangeError('版面引用缺少类目或有效摘要');
   }
-  return {volume,key:range(key,1,65535,'条号'),kind,digest};
+  if (root!==undefined && (kind!=='media' || !/^[a-f0-9]{64}$/.test(root))) {
+    throw new RangeError('帧级默克尔根只能登记在带有效摘要的影像条目上');
+  }
+  const link: Link = {volume,key:range(key,1,65535,'条号'),kind,digest};
+  if (root!==undefined) {
+    link.root=root;
+  }
+  return link;
 }
 
 function unique<T>(items: T[], key: (item:T)=>string, problem: string) {

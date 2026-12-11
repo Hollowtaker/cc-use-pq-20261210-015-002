@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { packVolume, scanVolume } from './booklet.js';
 import { filmWindow,packFilm } from './catalog/film.js';
+import { issuePlayProof, reopenPlayProof, PLAY_CAP } from './receipt/play-proof.js';
 import { planTour } from './edition/exhibit-routes.js';
 import { freezeTour,reopenTour,TOUR_CAP } from './receipt/tour-proof.js';
 import { buildTopicIndex,lookupTopic } from './reader/topic-index.js';
@@ -30,6 +31,8 @@ const usage = [
   'visit PROOF TOUR OBSERVER EVENTS',
   'issue-tour PROOF TOUR OBSERVER EVENTS OUTPUT',
   'verify-tour TOUR_PROOF',
+  'issue-play-proof EDITION PARCELS MARKER VOLUME KEY OBSERVER FROM_MS UNTIL_MS OUTPUT',
+  'verify-play-proof PLAY_PROOF',
   'annotations PROOF NOTE_LIST',
   'index PROOF NOTE_LIST TOPIC_LIST',
   'topic PROOF NOTE_LIST TOPIC_LIST PHRASE',
@@ -127,6 +130,29 @@ export async function run(cmd:string|undefined,args:string[]) {
   if (cmd==='verify-tour') {
     expectArgs(args,1);
     return reopenTour(await loadFile(args[0]!,TOUR_CAP));
+  }
+  if (cmd==='verify-play-proof') {
+    expectArgs(args,1);
+    return reopenPlayProof(await loadFile(args[0]!,PLAY_CAP));
+  }
+  if (cmd==='issue-play-proof') {
+    expectArgs(args,9);
+    const edition=await loadJSON(args[0]!);
+    const parcels=await loadParcels(args[1]!);
+    const guide=buildGuide(edition,parcels);
+    const from=args[6]==='0'?0:number(args[6]!);
+    const frozen=issuePlayProof({
+      guide,
+      marker:args[2]!,
+      volume:args[3]!,
+      key:number(args[4]!),
+      observer:args[5]!,
+      from,
+      until:number(args[7]!),
+      parcels,
+    });
+    await storeFile(args[8]!,frozen);
+    return {bytes:frozen.length};
   }
   if (cmd==='plan-tour' || cmd==='visit' || cmd==='issue-tour') {
     expectArgs(args,cmd==='plan-tour'?2:cmd==='visit'?4:5);

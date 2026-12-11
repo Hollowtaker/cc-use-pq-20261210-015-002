@@ -1,10 +1,13 @@
 import { createHash } from 'node:crypto';
 
 const MAGIC=Buffer.from('VID1');
-const HEADER=10;
-const DIGEST=32;
-const ENTRY=42;
-const MAX_FRAMES=90;
+export const FILM_HEADER=10;
+const HEADER=FILM_HEADER;
+export const FILM_ENTRY=42;
+const ENTRY=FILM_ENTRY;
+export const FILM_DIGEST=32;
+const DIGEST=FILM_DIGEST;
+export const MAX_FRAMES=90;
 const MAX_FILM=64*1024;
 const MAX_DURATION=8*60*1000;
 

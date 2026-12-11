@@ -9,6 +9,8 @@ interface Resource {
   offset: number | null;
   length: number | null;
   fingerprint: string | null;
+  expectedDigest: string;
+  root: string | undefined;
   source: string | null;
 }
 
@@ -16,7 +18,8 @@ function resolve(link: Link, stock: Stock): Resource {
   const row = stock.kept.get(link.volume);
   const resource: Resource = {
     kind:link.kind,volume:link.volume,key:link.key,state:'no-volume',
-    offset:null,length:null,fingerprint:null,source:row?.fingerprint??null,
+    offset:null,length:null,fingerprint:null,expectedDigest:link.digest,
+    root:link.root,source:row?.fingerprint??null,
   };
   if (!row) {
     return resource;
